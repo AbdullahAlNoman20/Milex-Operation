@@ -1,1 +1,44 @@
-[{ "id": 1, "requestNo": "REQ-00001", "type": "NEW_COUNTRY", "clientEmail": "fashions@overseas.com", "clientName": "FASHION OVERSEAS", "mode": "EXPORT", "country": "Germany", "expectedWeightKg": 25, "shipmentId": "", "message": "We will start shipping to Germany from next month. Please share a rate.", "status": "PENDING", "createdAt": "2026-11-13T09:00:00.000Z", "response": null }]
+[
+  {
+    "id": 1,
+    "requestNo": "REQ-00001",
+    "type": "NEW_COUNTRY",
+    "clientEmail": "fashions@overseas.com",
+    "clientName": "FASHION OVERSEAS",
+    "mode": "EXPORT",
+    "country": "Germany",
+    "expectedWeightKg": 25,
+    "shipmentId": "",
+    "message": "WE WILL START SHIPPING TO GERMANY NEXT MONTH. PLEASE SHARE A RATE.",
+    "status": "IN_PROGRESS",
+    "source": "CLIENT",
+    "createdAt": "2026-11-13T09:00:00.000Z",
+    "updatedAt": "2026-11-13T11:00:00.000Z",
+    "response": null,
+    "reminders": [
+      {
+        "by": "Sabbir Hossain",
+        "at": "2026-11-13T10:00:00.000Z",
+        "text": "PLEASE FOLLOW UP ON THIS REQUEST."
+      }
+    ],
+    "lastReminderAt": "2026-11-13T10:00:00.000Z",
+    "kamSeenReminder": true,
+    "headNotified": true,
+    "assignedKam": {
+      "email": "kam@milex.local",
+      "name": "Subrota Dutta Shuvo"
+    },
+    "messages": [
+      {
+        "id": 1,
+        "from": {
+          "name": "Subrota Dutta Shuvo",
+          "role": "KAM"
+        },
+        "text": "We are preparing the rate for Germany. We will share it today.",
+        "at": "2026-11-13T11:00:00.000Z"
+      }
+    ]
+  }
+]

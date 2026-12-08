@@ -49,15 +49,15 @@ export const fetchShipmentsByClientEmail = async (email) =>
     ? (await fetchShipments()).filter((s) => sameId(s.clientEmail, email))
     : [];
 
+// The ORDER NUMBER is generated automatically and is the shipment number everywhere (e.g. MI4821937 / ME7305116).
 const generateShipmentId = (records, mode) => {
-  const prefix = mode === "IMPORT" ? "MLX-IMP-" : "MLX-EXP-";
-  const max = records
-    .filter((r) => r.shipmentId?.startsWith(prefix))
-    .reduce(
-      (m, r) => Math.max(m, Number(r.shipmentId.slice(prefix.length)) || 0),
-      0,
-    );
-  return `${prefix}${String(max + 1).padStart(6, "0")}`;
+  const prefix = mode === "IMPORT" ? "MI" : "ME";
+  const used = new Set(records.map((r) => r.shipmentId));
+  for (let i = 0; i < 100; i += 1) {
+    const id = `${prefix}${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
+    if (!used.has(id)) return id;
+  }
+  return `${prefix}${Date.now().toString().slice(-7)}`;
 };
 
 // Low-level merge used by the other services. patch may be an object or (shipment) => object.
@@ -731,6 +731,9 @@ export const submitOriginStage = async (shipmentId, stage, data, actorIn) => {
     throw new Error("Origin stages apply to import shipments");
   if (!sameId(s.assignedForeign?.email, actor.email))
     throw new Error("This shipment is not assigned to you");
+  // The warehouse receipt number is created automatically in the shipping-label format (GZFHT + 7 digits) when left empty.
+  if (stage === "RECEIVED_AT_ORIGIN_WAREHOUSE" && !sanitizeStr(data.receiptNo, 30))
+    data = { ...data, receiptNo: `GZFHT${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}` };
   const err = ORIGIN_RULES[stage]?.(data);
   if (err) throw new Error(err);
   const patch = {

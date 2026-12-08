@@ -39,7 +39,7 @@ const ShipmentSummaryPanel = ({ shipment: s, isClient }) => {
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Party
-          title={s.mode === "EXPORT" ? "Pickup / Shipper" : "Supplier / Pickup"}
+          title="Shipper / Supplier (pickup)"
           p={s.pickup}
         />
         <Party title="Receiver / Consignee" p={s.receiver} />

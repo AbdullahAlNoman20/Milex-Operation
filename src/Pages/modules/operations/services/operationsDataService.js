@@ -2,7 +2,7 @@
 // JSON seed + localStorage overlay. BACKEND TODO: replace loadCollection / saveCollection with real API calls.
 const STORAGE_PREFIX = 'milex_ops_v3_data_';
 // Reference data that must be re-seeded when its JSON changes. Bump the number after editing the JSON.
-const SEED_VERSIONS = Object.freeze({ clients: 2, shipments: 2, tasks: 2, approvals: 1, documents: 1, statusLogs: 1, trackingEvents: 1, changeRequests: 1 });
+const SEED_VERSIONS = Object.freeze({ clients: 12, shipments: 13, tasks: 13, approvals: 12, documents: 12, statusLogs: 11, trackingEvents: 11, changeRequests: 11, manifests: 10, evidence: 10, users: 10 });
 
 const isBrowser = typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
 const dataKey = (key) => `${STORAGE_PREFIX}${key}`;
@@ -32,7 +32,9 @@ const loadSeed = async (key, seedUrl) => {
   if (seedCache.has(key)) return seedCache.get(key);
   const res = await fetch(seedUrl, { credentials: 'same-origin' });
   if (!res.ok) throw new Error(`Failed to load seed data: ${seedUrl}`);
-  const data = await res.json();
+  let data;
+  try { data = await res.json(); }
+  catch (e) { throw new Error(`The data file ${seedUrl} is not valid JSON — it must start with [ and end with ], objects separated by commas. (${e.message})`); }
   const records = Array.isArray(data) ? data : [];
   seedCache.set(key, records);
   return records;

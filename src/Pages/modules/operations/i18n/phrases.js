@@ -444,6 +444,15 @@ export const PHRASES = [
   ['Request & Check', 'অনুরোধ ও যাচাই', '申请与审核'],
   ['Departed from Origin', 'অরিজিন থেকে রওনা', '已离开起运地'],
   ['Handed Over to Airline', 'এয়ারলাইনে হস্তান্তর', '已交航空公司'],
+  ['Shipper / Supplier', 'প্রেরক / সরবরাহকারী', '发货人 / 供应商'],
+  ['Receiver / Consignee', 'প্রাপক / কনসাইনি', '收货人 / 收件方'],
+  ['Goods Name(s)', 'পণ্যের নাম', '货物名称'],
+  ['HS Code(s)', 'এইচএস কোড', 'HS编码'],
+  ['Requested Pickup Date & Time', 'অনুরোধকৃত পিকআপের তারিখ ও সময়', '申请取件日期和时间'],
+  ['Order No.', 'অর্ডার নং', '订单号'],
+  ['Chargeable Weight (kg):', 'চার্জেবল ওজন (কেজি):', '计费重量 (kg):'],
+  ['Shipper / Supplier Information:', 'প্রেরক / সরবরাহকারীর তথ্য:', '发货人 / 供应商信息:'],
+  ['Receiver / Consignee Information:', 'প্রাপক / কনসাইনির তথ্য:', '收货人 / 收件方信息:'],
 ];
 
 const norm = (s) => String(s).replace(/\s+/g, ' ').trim();

@@ -24,7 +24,7 @@ const AwbPrintView = () => {
   const active = raw === 'ALL' ? 'ALL' : copies[0];
 
   return (
-    <PrintShell orientation="landscape" title="International Air Waybill" docStatus={doc ? getDocStatus('AWB', s, doc) : null} fileName={`AWB-${shipmentId}${raw === 'ALL' ? '-all-copies' : `-${active}`}`}
+    <PrintShell orientation="landscape" title="International Air Waybill" hideTitle letterhead={false} docStatus={doc ? getDocStatus('AWB', s, doc) : null} fileName={`AWB-${shipmentId}${raw === 'ALL' ? '-all-copies' : `-${active}`}`}
       sidebar={s && !error && user?.role !== R.COURIER ? <DocumentLinksPanel shipment={s} /> : null}>
       {error ? <PrintMessage>{error}</PrintMessage> : !doc ? <PrintMessage tone="slate">The AWB has not been created yet, or it is not available to you.</PrintMessage> : (
         <>
@@ -38,11 +38,10 @@ const AwbPrintView = () => {
           {doc.data?.state !== 'FINAL' && <p className="mb-3 text-xs bg-amber-50 border border-amber-200 text-amber-700 rounded-lg p-2.5 font-semibold print:hidden">This AWB is still a draft — it is not final until the Supervisor finalises it.</p>}
           {copies.map((c, i) => (
             <div key={c}>
-              <section className="break-after-page"><AwbFront shipment={s} doc={doc} copyType={c} /></section>
-              <section className={i < copies.length - 1 ? 'break-after-page' : ''}><AwbBack version={doc.data?.termsVersion || 'v1'} /></section>
+              <section data-fit className="break-after-page"><AwbFront shipment={s} doc={doc} copyType={c} /></section>
+              <section data-fit className={i < copies.length - 1 ? 'break-after-page' : ''}><AwbBack /></section>
             </div>
           ))}
-          <DocFooter doc={doc} />
         </>
       )}
     </PrintShell>

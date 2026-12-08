@@ -27,8 +27,8 @@ const DeclarationPrintView = () => {
             <L k="e-TIN No" v={d.etin} />
           </div>
           <div className="mt-4 space-y-1">
-            <L k="Exporter / Shipper" v={d.exporterName} /><p className="pl-4 text-slate-600">{d.exporterAddress}</p>
-            <L k="Importer / Consignee" v={d.importerName} /><p className="pl-4 text-slate-600">{d.importerAddress}</p>
+            <L k="Exporter / Shipper / Supplier" v={d.exporterName} /><p className="pl-4 text-slate-600">{d.exporterAddress}</p>
+            <L k="Importer / Receiver / Consignee" v={d.importerName} /><p className="pl-4 text-slate-600">{d.importerAddress}</p>
           </div>
           <p className="text-center font-black underline tracking-widest my-5">DECLARATION</p>
           <p className="font-bold">Description of Goods:</p>

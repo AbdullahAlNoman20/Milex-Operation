@@ -20,7 +20,7 @@ const RULES = {
     if (!rows.length) m.push('Carton rows');
     if (rows.some((r) => !has(r.cartonNo) || !has(r.description))) m.push('Carton number / goods');
     if (rows.some((r) => !pos(r.qty))) m.push('Quantity per carton');
-    if (rows.some((r) => !pos(r.netKg))) m.push('Net weight');
+    if (s.mode !== 'IMPORT' && rows.some((r) => !pos(r.netKg))) m.push('Net weight');
     if (rows.some((r) => !pos(r.grossKg))) m.push('Gross weight');
     return m;
   },

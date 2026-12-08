@@ -52,7 +52,7 @@ const InvoiceEditor = ({ shipment: s, doc, editable, onSaved }) => {
 
   const dis = !editable || busy;
   return (
-    <SectionCard title="Commercial Invoice" subtitle={`Shipper: ${s.pickup?.companyName || '—'}  ✈  Consignee: ${s.receiver?.companyName || '—'} (from the shipment record)`}>
+    <SectionCard title="Commercial Invoice" subtitle={`Shipper / Supplier: ${s.pickup?.companyName || '—'}  ✈  Receiver / Consignee: ${s.receiver?.companyName || '—'} (from the shipment record)`}>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Field label="Invoice No." required><input disabled={dis} value={f.invoiceNo} maxLength={40} onChange={set('invoiceNo')} className={inp} /></Field>
         <Field label="Invoice Date" required><input type="date" disabled={dis} value={f.invoiceDate} onChange={set('invoiceDate')} className={inp} /></Field>

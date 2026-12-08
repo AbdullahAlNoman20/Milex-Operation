@@ -1,13 +1,5 @@
 [
   {
-    "id": 1,
-    "name": "Kenpark Client",
-    "email": "client@milex.local",
-    "password": "Test@Pass123!",
-    "role": "CLIENT",
-    "language": "en"
-  },
-  {
     "id": 2,
     "name": "Operations Head",
     "email": "head@milex.local",

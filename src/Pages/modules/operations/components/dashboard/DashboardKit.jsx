@@ -44,21 +44,21 @@ export const NotificationsPanel = () => {
   const clientN = useClientNotifications();
   const base = ROLE_HOME[currentUser?.role] || '/operations';
   const page = `${base}/notifications`;
-  const row = (key, text, sub, to) => ({ key, text, sub, to: to || `${page}?item=${encodeURIComponent(key)}` });
+  const row = (key, text, sub, to, at = '') => ({ key, text, sub, at, to: to || `${page}?item=${encodeURIComponent(key)}` });
 
-  const items = isClient
+  const items = (isClient
     ? [
-        ...clientN.items.filter((m) => m.unread).slice(0, 6).map((m) => row(`m-${m.shipmentId}-${m.id}`, m.text, m.shipmentId)),
-        ...pending.shipmentTasks.slice(0, 6).map((s) => row(`s-${s.id}`, `${s.shipmentId} — ${tStatus(s.statusCode, s.statusLabel)}`, t('notif.needsAction', 'Needs your action'), `${base}/shipments/${encodeURIComponent(s.shipmentId)}`)),
+        ...clientN.items.filter((m) => m.unread).slice(0, 6).map((m) => row(`m-${m.shipmentId}-${m.id}`, m.text, m.shipmentId, undefined, m.at)),
+        ...pending.shipmentTasks.slice(0, 6).map((s) => row(`s-${s.id}`, `${s.shipmentId} — ${tStatus(s.statusCode, s.statusLabel)}`, t('notif.needsAction', 'Needs your action'), `${base}/shipments/${encodeURIComponent(s.shipmentId)}`, s.updatedAt)),
       ]
     : [
-        ...pending.approvalTasks.slice(0, 5).map((a) => row(`a-${a.id}`, `${a.shipmentId}: ${a.gateLabel}`, `Approval requested by ${a.requestedBy?.name || ''}`)),
-        ...pending.courierTasks.slice(0, 4).map((x) => row(`c-${x.id}`, `${x.taskNo} — ${x.shipmentId}`, x.type)),
-        ...pending.reviewTasks.slice(0, 4).map((x) => row(`r-${x.id}`, `${x.taskNo} awaiting review`, x.shipmentId)),
-        ...pending.evidenceTasks.slice(0, 3).map((e) => row(`v-${e.id}`, 'Evidence awaiting verification', e.shipmentId)),
-        ...(pending.requestTasks || []).slice(0, 5).map((r) => row(`q-${r.id}`, `${r.requestNo}: ${r.clientName}${r.country ? ` · ${r.country}` : ''}`, currentUser?.role === R.KAM ? (r.reminders?.length ? 'Reminder from the Operations Head' : 'Client request') : `With KAM · ${r.reminders?.length || 0} reminder(s)`, `${base}/${currentUser?.role === R.KAM ? 'requests' : 'requests'}`)),
-        ...pending.shipmentTasks.slice(0, 6).map((s) => row(`s-${s.id}`, `${s.shipmentId} — ${tStatus(s.statusCode, s.statusLabel)}`, t('notif.needsAction', 'Needs your action'), `${base}/shipments/${encodeURIComponent(s.shipmentId)}`)),
-      ].slice(0, 10);
+        ...pending.approvalTasks.slice(0, 5).map((a) => row(`a-${a.id}`, `${a.shipmentId}: ${a.gateLabel}`, `Approval requested by ${a.requestedBy?.name || ''}`, undefined, a.requestedAt)),
+        ...pending.courierTasks.slice(0, 4).map((x) => row(`c-${x.id}`, `${x.taskNo} — ${x.shipmentId}`, x.type, undefined, x.createdAt)),
+        ...pending.reviewTasks.slice(0, 4).map((x) => row(`r-${x.id}`, `${x.taskNo} awaiting review`, x.shipmentId, undefined, x.updatedAt)),
+        ...pending.evidenceTasks.slice(0, 3).map((e) => row(`v-${e.id}`, 'Evidence awaiting verification', e.shipmentId, undefined, e.createdAt)),
+        ...(pending.requestTasks || []).slice(0, 5).map((r) => row(`q-${r.id}`, `${r.requestNo}: ${r.clientName}${r.country ? ` · ${r.country}` : ''}`, currentUser?.role === R.KAM ? (r.reminders?.length ? 'Reminder from the Operations Head' : 'Client request') : `With KAM · ${r.reminders?.length || 0} reminder(s)`, `${base}/requests`, r.updatedAt)),
+        ...pending.shipmentTasks.slice(0, 6).map((s) => row(`s-${s.id}`, `${s.shipmentId} — ${tStatus(s.statusCode, s.statusLabel)}`, t('notif.needsAction', 'Needs your action'), `${base}/shipments/${encodeURIComponent(s.shipmentId)}`, s.updatedAt)),
+      ]).sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))).slice(0, 10); // newest first
   const count = isClient ? clientN.unreadCount + pending.shipmentTasks.length : pending.totalCount;
 
   return (

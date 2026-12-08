@@ -60,9 +60,9 @@ const ShipmentEditPanel = ({ shipment: s, onChanged }) => {
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{SHIPMENT_HEADER_FIELDS.map((f) => <FormField key={f.key} field={f} value={d.header[f.key]} disabled={busy} onChange={upd('header')(f.key)} />)}</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{ROUTE_FIELDS.map((f) => <FormField key={f.key} field={f} value={d.route[f.key]} disabled={busy} onChange={upd('route')(f.key)} />)}</div>
-          <p className="text-xs font-black text-slate-600 uppercase">{s.mode === 'EXPORT' ? 'Pickup / Shipper' : 'Supplier'}</p>
+          <p className="text-xs font-black text-slate-600 uppercase">Shipper / Supplier</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{PARTY_ADDRESS_FIELDS.map((f) => <FormField key={f.key} field={f} value={d.pickup[f.key]} disabled={busy} onChange={upd('pickup')(f.key)} />)}</div>
-          <p className="text-xs font-black text-slate-600 uppercase">Receiver</p>
+          <p className="text-xs font-black text-slate-600 uppercase">Receiver / Consignee</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{PARTY_ADDRESS_FIELDS.map((f) => <FormField key={f.key} field={f} value={d.receiver[f.key]} disabled={busy} onChange={upd('receiver')(f.key)} />)}</div>
           <p className="text-xs font-black text-slate-600 uppercase">Parcel</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

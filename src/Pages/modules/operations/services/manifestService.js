@@ -46,9 +46,11 @@ export const fetchManifestOfShipment = async (shipmentId) => {
 };
 
 // Register view: latest version of every manifest
-export const fetchManifests = async () => (await all()).filter((m) => m.status !== MANIFEST_STATUS.SUPERSEDED).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+// Older / hand-made records may have no totals — they are worked out from the rows.
+const withTotals = (m) => ({ ...m, rows: m.rows || [], totals: m.totals || computeTotals(m.rows || []) });
+export const fetchManifests = async () => (await all()).filter((m) => m.status !== MANIFEST_STATUS.SUPERSEDED).map(withTotals).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 export const fetchManifestHistory = async (manifestNo) => (await all()).filter((m) => m.manifestNo === manifestNo).sort((a, b) => b.version - a.version);
-export const fetchManifestById = async (id) => (await all()).find((m) => String(m.id) === String(id)) || null;
+export const fetchManifestById = async (id) => { const m = (await all()).find((x) => String(x.id) === String(id)); return m ? withTotals(m) : null; };
 
 export const fetchManifestsForShipment = async (shipmentId) =>
   (await fetchManifests()).filter((m) => (m.rows || []).some((r) => sameId(r.shipmentId, shipmentId)));

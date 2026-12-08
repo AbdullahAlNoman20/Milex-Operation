@@ -1,6 +1,7 @@
 // src/Pages/modules/operations/components/print/AwbFront.jsx
 // Front of one AWB copy — layout follows the MILEX International Air Waybill (sections 01–10).
 import Barcode from './Barcode';
+import { goodsLines } from '../../utils/goodsLines';
 import { Watermark, Check, BarHead } from './PrintStates';
 import { fmtDate } from '../../utils/printFormat';
 
@@ -50,7 +51,7 @@ const AwbFront = ({ shipment: s, doc, copyType }) => {
 
         <div className="grid grid-cols-2 border border-slate-800 mb-2">
           <div className="border-r border-slate-800"><BarHead>01 Sender</BarHead><Party p={s.pickup} /></div>
-          <div><BarHead>02 Recipient</BarHead><Party p={s.receiver} ids={idLines} /></div>
+          <div><BarHead>02 Receiver / Consignee</BarHead><Party p={s.receiver} ids={idLines} /></div>
         </div>
 
         <div className="border border-slate-800 p-2 mb-2">
@@ -68,7 +69,7 @@ const AwbFront = ({ shipment: s, doc, copyType }) => {
           <table className="w-full">
             <thead><tr className="border-b border-slate-300 text-left text-[10px]"><th className="p-1.5">Description</th><th className="p-1.5">Dimensions (L×W×H)</th><th className="p-1.5 text-center">Qty</th><th className="p-1.5 text-center">Gross kg</th><th className="p-1.5 text-center">Volumetric kg</th><th className="p-1.5 text-center">Chargeable kg</th><th className="p-1.5 text-center">Value</th><th className="p-1.5 text-center">Cur.</th></tr></thead>
             <tbody><tr>
-              <td className="p-1.5">{pc.shipmentContents || '—'}</td><td className="p-1.5">{dims}</td><td className="p-1.5 text-center">{pc.pieces ?? '—'}</td>
+              <td className="p-1.5">{goodsLines(pc.shipmentContents).length ? goodsLines(pc.shipmentContents).map((g, k) => <div key={k}>{g}</div>) : '—'}</td><td className="p-1.5">{dims}</td><td className="p-1.5 text-center">{pc.pieces ?? '—'}</td>
               <td className="p-1.5 text-center">{pc.weightKg ?? '—'}</td><td className="p-1.5 text-center">{pc.volumetricKg ?? '—'}</td><td className="p-1.5 text-center">{pc.chargeableKg ?? '—'}</td>
               <td className="p-1.5 text-center">{pc.declaredValue ?? '—'}</td><td className="p-1.5 text-center">{pc.currency || '—'}</td>
             </tr></tbody>

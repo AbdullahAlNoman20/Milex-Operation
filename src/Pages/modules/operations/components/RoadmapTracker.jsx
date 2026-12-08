@@ -73,7 +73,7 @@ const RoadmapTracker = ({ shipment: s, sequence, currentIndex = -1, times = {}, 
                         {isApi(step) && <span className="ml-2 align-middle text-[9px] font-black bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded">API</span>}
                       </p>
                       <p className={`text-[11px] mt-0.5 ${current ? `font-bold ${th.text}` : "text-slate-400"}`}>
-                        {current ? "Now" : done ? `Done${times[step.code] ? ` · ${when(times[step.code])}` : ""}` : "Next"}
+                        {current ? `Now${times[step.code] ? ` · ${when(times[step.code])}` : ""}` : done ? `Done${times[step.code] ? ` · ${when(times[step.code])}` : ""}` : "Next"}
                       </p>
                     </li>
                   );

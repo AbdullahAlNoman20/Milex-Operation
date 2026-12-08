@@ -1,27 +1,126 @@
 [
   {
-    "id": 1, "manifestNo": "MFN000001", "version": 1, "status": "APPROVED", "templateCode": "EXPORT_STANDARD",
-    "route": { "principal": "LHR / ISE Logistics (London)", "department": "Export", "area": "London", "origin": "Dhaka", "destination": "London" },
-    "flight": { "mawbNo": "157-48210934", "flightNo": "QR 639", "date": "2026-10-20", "loadingPort": "DAC", "dischargePort": "LHR" },
+    "id": 1,
+    "manifestNo": "MFN000001",
+    "version": 1,
+    "status": "APPROVED",
+    "templateCode": "EXPORT_STANDARD",
+    "route": {
+      "principal": "Linex (Dubai)",
+      "department": "Export",
+      "area": "Dubai",
+      "origin": "Dhaka",
+      "destination": "Dubai"
+    },
+    "flight": {
+      "mawbNo": "779-03420222",
+      "flightNo": "EK585",
+      "date": "2026-11-12",
+      "loadingPort": "DAC",
+      "dischargePort": "DXB"
+    },
     "extraHeader": {},
     "rows": [
-      { "shipmentId": "MLX-EXP-000001", "clientEmail": "client@milex.local", "hawbNo": "MLX-AWB-000001", "consignmentNo": "", "shipperName": "Advance Denim Co Ltd", "shipperAddress": "Banani, Dhaka", "consigneeName": "Northwind Apparel Ltd", "consigneeAddress": "14 Cheapside, London", "phone": "+442071234567", "commodity": "Cotton Denim Jackets (Sample)", "hsCode": "6203.42", "pieces": 40, "weightKg": 29.5, "destCountry": "GB", "originStation": "DAC", "destStation": "LHR", "customsValue": 1200, "currency": "USD", "bin": "000794605-0101", "bagNo": "B-01", "serviceProvider": "LHR / ISE Logistics", "service": "", "labelNo": "LBL-MLX-EXP-000001" },
-      { "shipmentId": "MLX-EXP-000004", "clientEmail": "client2@milex.local", "hawbNo": "MLX-AWB-000004", "consignmentNo": "", "shipperName": "Rahman Knitwear Ltd", "shipperAddress": "Uttara, Dhaka", "consigneeName": "Nordic Style GmbH", "consigneeAddress": "Hafenstrasse 4, Hamburg", "phone": "+4940123456", "commodity": "Knit Tops", "hsCode": "", "pieces": 10, "weightKg": 12, "destCountry": "DE", "originStation": "DAC", "destStation": "HAM", "customsValue": 400, "currency": "USD", "bin": "", "bagNo": "B-02", "serviceProvider": "LHR / ISE Logistics", "service": "", "labelNo": "" }
+      {
+        "shipmentId": "ME2611001",
+        "clientEmail": "fashions@overseas.com",
+        "hawbNo": "765420241857",
+        "consignmentNo": "765420241857",
+        "shipperName": "FASHION OVERSEAS",
+        "shipperAddress": "PLOT-112, MOUCHAK MODEL CITY, KALIAKOIR",
+        "consigneeName": "BLUEBIRD FASHION LTD",
+        "consigneeAddress": "12 ALLENBY ST",
+        "phone": "+972501234567",
+        "commodity": "COTTON T-SHIRTS, DENIM JACKETS",
+        "hsCode": "6109.10, 6203.42",
+        "pieces": 50,
+        "weightKg": 38.6,
+        "destCountry": "IL",
+        "originStation": "DAC",
+        "destStation": "IL",
+        "customsValue": 1450,
+        "currency": "USD",
+        "bin": "000794605-0101",
+        "bagNo": "B-01",
+        "serviceProvider": "DHL",
+        "service": "EXPRESS",
+        "labelNo": "LBL-ME2611001",
+        "shipperCity": "GAZIPUR",
+        "shipperProvince": "",
+        "shipperCountry": "BANGLADESH",
+        "shipperPostCode": "1750",
+        "consigneeCity": "TEL AVIV",
+        "consigneePostCode": "6513601",
+        "consigneeCountry": "ISRAEL",
+        "originCountry": "BD"
+      }
     ],
-    "totals": { "pieces": 50, "weightKg": 41.5, "value": 1600 },
-    "preparedBy": "Sabbir Hossain", "checkedBy": "Nasir Uddin", "submissionRef": "EGM-2026-1020", "authorisation": null, "createdBy": "Sabbir Hossain", "createdAt": "2026-10-18T10:00:00.000Z"
+    "createdAt": "2026-11-11T13:00:00.000Z",
+    "createdBy": "Operations Supervisor BD",
+    "preparedBy": "Operations Supervisor BD",
+    "submissionRef": "",
+    "authorisation": null
   },
   {
-    "id": 2, "manifestNo": "MFN000002", "version": 1, "status": "FINAL", "templateCode": "EXPORT_STANDARD",
-    "route": { "principal": "Linex (Dubai)", "department": "Export", "area": "Dubai", "origin": "Dhaka", "destination": "Dubai" },
-    "flight": { "mawbNo": "176-30011822", "flightNo": "EK 585", "date": "2026-09-24", "loadingPort": "DAC", "dischargePort": "DXB" },
+    "id": 2,
+    "manifestNo": "MFN000002",
+    "version": 1,
+    "status": "APPROVED",
+    "templateCode": "AIRLINE_ORIGIN_XLSX",
+    "route": {
+      "principal": "Guangzhou Fly Logistics",
+      "department": "Import",
+      "area": "Guangzhou",
+      "origin": "China",
+      "destination": "Bangladesh"
+    },
+    "flight": {
+      "mawbNo": "876-44431962",
+      "flightNo": "3U9079",
+      "date": "2026-11-13",
+      "loadingPort": "CTU",
+      "dischargePort": "DAC"
+    },
     "extraHeader": {},
     "rows": [
-      { "shipmentId": "MLX-EXP-000003", "clientEmail": "client@milex.local", "hawbNo": "MLX-AWB-000003", "consignmentNo": "", "shipperName": "Advance Denim Co Ltd", "shipperAddress": "Banani, Dhaka", "consigneeName": "Gulf Trends LLC", "consigneeAddress": "Shop 12, Al Karama, Dubai", "phone": "+971501234567", "commodity": "Denim Trousers", "hsCode": "6203.42", "pieces": 20, "weightKg": 18.4, "destCountry": "AE", "originStation": "DAC", "destStation": "DXB", "customsValue": 900, "currency": "USD", "bin": "000794605-0101", "bagNo": "B-01", "serviceProvider": "Linex", "service": "", "labelNo": "" }
+      {
+        "shipmentId": "MI2611002",
+        "clientEmail": "fashions@overseas.com",
+        "hawbNo": "765420242914",
+        "consignmentNo": "765420242914",
+        "shipperName": "GUANGZHOU TEXTILE TRADING CO LTD",
+        "shipperAddress": "NO-3 ZHANYE ROAD, HONG GANG INDUSTRIAL PARK, DA LIANG TOWN, SHUNDE DISTRICT",
+        "consigneeName": "FASHION OVERSEAS",
+        "consigneeAddress": "PLOT-112, MOUCHAK MODEL CITY, KALIAKOIR",
+        "phone": "+8801713562777",
+        "commodity": "WOVEN FABRIC, ZIPPER, BUTTON",
+        "hsCode": "5208.12, 9607.19, 9606.22",
+        "pieces": 60,
+        "weightKg": 35.35,
+        "destCountry": "BD",
+        "originStation": "CAN",
+        "destStation": "BD",
+        "customsValue": 670,
+        "currency": "USD",
+        "bin": "000794605-0101",
+        "bagNo": "B-01",
+        "serviceProvider": "DHL",
+        "service": "EXPRESS",
+        "labelNo": "LBL-MI2611002",
+        "shipperCity": "FOSHAN",
+        "shipperProvince": "GUANGDONG",
+        "shipperCountry": "CHINA",
+        "shipperPostCode": "528300",
+        "consigneeCity": "GAZIPUR",
+        "consigneePostCode": "1750",
+        "consigneeCountry": "BANGLADESH",
+        "originCountry": "CN"
+      }
     ],
-    "totals": { "pieces": 20, "weightKg": 18.4, "value": 900 },
-    "preparedBy": "Sabbir Hossain", "checkedBy": "Nasir Uddin", "submissionRef": "EGM-2026-0924",
-    "authorisation": { "text": "Authorised for export clearance.", "signatory": "Nasir Uddin", "title": "C&F Agent", "signedAt": "2026-09-23", "cnfRef": "CNF-0923-11", "file": null, "recordedBy": "Nasir Uddin" },
-    "createdBy": "Sabbir Hossain", "createdAt": "2026-09-22T17:00:00.000Z"
+    "createdAt": "2026-11-12T12:00:00.000Z",
+    "createdBy": "Li Wei (Foreign Supervisor)",
+    "preparedBy": "Li Wei (Foreign Supervisor)",
+    "submissionRef": "",
+    "authorisation": null
   }
 ]

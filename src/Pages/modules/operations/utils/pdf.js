@@ -1,21 +1,21 @@
 // src/Pages/modules/operations/utils/pdf.js
-// Downloads any rendered element as a multi-page A4 PDF.
+// Downloads a rendered document as a PDF: ONE landscape A4 page per document (every [data-fit] block is one page).
 export const downloadElementAsPdf = async (el, fileName = 'document') => {
   if (!el) throw new Error('Nothing to download');
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
-  const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
-  const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
+  const pdf = new jsPDF({ unit: 'pt', format: 'a4', orientation: 'landscape' });
   const pageW = pdf.internal.pageSize.getWidth();
   const pageH = pdf.internal.pageSize.getHeight();
-  const sliceH = Math.floor((canvas.width * pageH) / pageW);
-  for (let y = 0, page = 0; y < canvas.height; y += sliceH, page += 1) {
-    const h = Math.min(sliceH, canvas.height - y);
-    const part = document.createElement('canvas');
-    part.width = canvas.width;
-    part.height = h;
-    part.getContext('2d').drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
-    if (page > 0) pdf.addPage();
-    pdf.addImage(part.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, pageW, (h * pageW) / canvas.width);
+  const M = 22; // margin in pt
+  const blocks = [...el.querySelectorAll('[data-fit]')];
+  const targets = blocks.length ? blocks : [el.querySelector(':scope > .doc-page') || el];
+  for (let i = 0; i < targets.length; i += 1) {
+    const canvas = await html2canvas(targets[i], { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+    // contain: keep the proportions, never spill to a second page
+    const k = Math.min((pageW - 2 * M) / canvas.width, (pageH - 2 * M) / canvas.height);
+    const w = canvas.width * k; const h = canvas.height * k;
+    if (i > 0) pdf.addPage();
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (pageW - w) / 2, M, w, h);
   }
   pdf.save(`${fileName}.pdf`);
 };

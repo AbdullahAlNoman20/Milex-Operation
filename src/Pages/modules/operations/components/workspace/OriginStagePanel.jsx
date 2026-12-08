@@ -20,7 +20,7 @@ const OriginStagePanel = ({ shipment: s, onChanged }) => {
   const [f, setF] = useState({});
   const [busy, setBusy] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { setF({}); }, [stage?.code]);
+  useEffect(() => { setF(stage?.code === 'HANDED_OVER_TO_AIRLINE' ? { trackingNumber: s.originActuals?.RECEIVED_AT_ORIGIN_WAREHOUSE?.receiptNo || '' } : {}); }, [stage?.code]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.value }));
   const L = (key, fb) => t(key, fb);
   const mismatch = f.actualPieces && Number(f.actualPieces) !== Number(s.parcel?.pieces);
@@ -59,7 +59,7 @@ const OriginStagePanel = ({ shipment: s, onChanged }) => {
                 {field('actualPieces', L('field.actualPieces', 'Actual Pieces'), { type: 'number', min: 1 })}
               </>}
               {stage.code === 'RECEIVED_AT_ORIGIN_WAREHOUSE' && <>
-                {field('receiptNo', L('field.warehouseReceiptNo', 'Warehouse Receipt No.'), { maxLength: 60 })}
+                {field('receiptNo', L('field.warehouseReceiptNo', 'Warehouse Receipt No.'), { maxLength: 60, placeholder: 'GZFHT2325318 (auto if empty)' })}
                 {field('receivedAt', L('field.receivedAt', 'Received At'), { type: 'datetime-local' })}
                 {field('actualPieces', L('field.actualPieces', 'Actual Pieces'), { type: 'number', min: 1 })}
                 {field('actualWeightKg', L('field.actualWeight', 'Actual Weight (kg)'), { type: 'number', min: 0, step: '0.01' })}

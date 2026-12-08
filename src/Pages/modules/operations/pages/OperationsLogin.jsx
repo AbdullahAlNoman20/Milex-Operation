@@ -11,7 +11,7 @@ import Toast from '../../../../Components/Shared/Toast';
 
 // BACKEND TODO: remove demo credentials.
 const DEMO_CREDENTIALS = Object.freeze([
-  { role: 'CLIENT', email: 'client@milex.local' },
+  { role: 'CLIENT', email: 'fashions@overseas.com' },
   { role: 'OPERATIONS_HEAD', email: 'head@milex.local' },
   { role: 'DOMESTIC_ADMIN', email: 'supervisor@milex.local' },
   { role: 'FOREIGN_ADMIN', email: 'foreign@milex.local' },

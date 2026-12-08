@@ -20,6 +20,7 @@ const PackingListEditor = ({ shipment: s, doc, editable, onSaved }) => {
   const [summary, setSummary] = useState('');
   const [busy, setBusy] = useState(false);
   const upd = (i, k, v) => setRows((p) => p.map((r, idx) => (idx === i ? { ...r, [k]: v } : r)));
+  const isImport = s.mode === 'IMPORT'; // imports: no net weight
   const totals = { qty: rows.reduce((t, r) => t + n(r.qty), 0), net: rows.reduce((t, r) => t + n(r.netKg), 0), gross: rows.reduce((t, r) => t + n(r.grossKg), 0), cartons: rows.length };
 
   const save = async () => {
@@ -32,7 +33,7 @@ const PackingListEditor = ({ shipment: s, doc, editable, onSaved }) => {
       seen.add(r.cartonNo.trim().toLowerCase());
       if (!r.description.trim()) return showToast('Each row needs a description', 'warning');
       if (!(n(r.qty) > 0)) return showToast('Each row needs a quantity greater than 0', 'warning');
-      if (r.netKg !== '' && r.grossKg !== '' && n(r.netKg) > n(r.grossKg)) return showToast(`Carton ${r.cartonNo}: net weight exceeds gross weight`, 'warning');
+      if (!isImport && r.netKg !== '' && r.grossKg !== '' && n(r.netKg) > n(r.grossKg)) return showToast(`Carton ${r.cartonNo}: net weight exceeds gross weight`, 'warning');
     }
     setBusy(true);
     try {
@@ -54,7 +55,7 @@ const PackingListEditor = ({ shipment: s, doc, editable, onSaved }) => {
               <th className="px-3 py-2.5 w-40">Carton No. / Mark</th>
               <th className="px-3 py-2.5">Description of Goods</th>
               <th className="px-3 py-2.5 w-24 text-right">Qty (pcs)</th>
-              <th className="px-3 py-2.5 w-28 text-right">Net Wt (kg)</th>
+              {!isImport && <th className="px-3 py-2.5 w-28 text-right">Net Wt (kg)</th>}
               <th className="px-3 py-2.5 w-28 text-right">Gross Wt (kg)</th>
               {editable && <th className="px-3 py-2.5 w-12 text-center"><span className="sr-only">Remove</span></th>}
             </tr>
@@ -66,7 +67,7 @@ const PackingListEditor = ({ shipment: s, doc, editable, onSaved }) => {
                 <td className="px-2 py-1.5"><input disabled={dis} aria-label={`Carton no. row ${idx + 1}`} placeholder="e.g. CTN-01" value={r.cartonNo} maxLength={30} onChange={(e) => upd(idx, 'cartonNo', e.target.value)} className={inp} /></td>
                 <td className="px-2 py-1.5"><input disabled={dis} aria-label={`Goods row ${idx + 1}`} placeholder="Goods description" value={r.description} maxLength={200} onChange={(e) => upd(idx, 'description', e.target.value)} className={inp} /></td>
                 <td className="px-2 py-1.5"><input type="number" min="0" disabled={dis} aria-label={`Qty row ${idx + 1}`} placeholder="0" value={r.qty} onChange={(e) => upd(idx, 'qty', e.target.value)} className={`${inp} text-right`} /></td>
-                <td className="px-2 py-1.5"><input type="number" min="0" step="0.01" disabled={dis} aria-label={`Net kg row ${idx + 1}`} placeholder="0.00" value={r.netKg} onChange={(e) => upd(idx, 'netKg', e.target.value)} className={`${inp} text-right`} /></td>
+                {!isImport && (<td className="px-2 py-1.5"><input type="number" min="0" step="0.01" disabled={dis} aria-label={`Net kg row ${idx + 1}`} placeholder="0.00" value={r.netKg} onChange={(e) => upd(idx, 'netKg', e.target.value)} className={`${inp} text-right`} /></td>)}
                 <td className="px-2 py-1.5"><input type="number" min="0" step="0.01" disabled={dis} aria-label={`Gross kg row ${idx + 1}`} placeholder="0.00" value={r.grossKg} onChange={(e) => upd(idx, 'grossKg', e.target.value)} className={`${inp} text-right`} /></td>
                 {editable && (
                   <td className="px-2 py-1.5 text-center">
@@ -80,7 +81,7 @@ const PackingListEditor = ({ shipment: s, doc, editable, onSaved }) => {
             <tr className="bg-slate-100 text-xs font-black text-slate-700 border-t-2 border-slate-300">
               <td colSpan={3} className="px-3 py-2.5 text-right uppercase tracking-wide">Total · {totals.cartons} carton(s)</td>
               <td className="px-3 py-2.5 text-right">{totals.qty}</td>
-              <td className="px-3 py-2.5 text-right">{totals.net.toFixed(2)}</td>
+              {!isImport && <td className="px-3 py-2.5 text-right">{totals.net.toFixed(2)}</td>}
               <td className="px-3 py-2.5 text-right">{totals.gross.toFixed(2)}</td>
               {editable && <td />}
             </tr>

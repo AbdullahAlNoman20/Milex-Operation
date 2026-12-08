@@ -12,6 +12,7 @@ import { submitDraft } from '../../services/approvalService';
 import { fetchClients } from '../../services/clientService';
 import { quoteForClient } from '../../services/rateService';
 import { countryOptions } from '../../constants/countries';
+import { localTimeLabel } from '../../utils/countryTimezones';
 import InfoTooltip from '../../components/InfoTooltip';
 import { volumetricOf, roundRateWeight } from '../../utils/chargeWeight';
 import { sameId } from '../../services/serviceUtils';
@@ -92,7 +93,7 @@ const Inner = ({ mode, onReset }) => {
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [clientEmail, setClientEmail] = useState(isClient ? currentUser.email : (new URLSearchParams(window.location.search).get('client') || ''));
-  const [header, setHeader] = useState({ refNo: '', costCarriedBy: 'Shipper', requestedPickupDate: '' });
+  const [header, setHeader] = useState({ refNo: '', costCarriedBy: 'Shipper / Supplier', requestedPickupDate: '' });
   const [route, setRoute] = useState(() => homeRoute(mode));
   const [pickup, setPickup] = useState(() => mk(PARTY_ADDRESS_FIELDS));
   const [receiver, setReceiver] = useState(() => mk(PARTY_ADDRESS_FIELDS));
@@ -129,12 +130,19 @@ const Inner = ({ mode, onReset }) => {
     const chargeable = Math.max(gross, vol);
     return { gross, vol, chargeable: Number(chargeable.toFixed(2)), billed: roundRateWeight(chargeable) };
   }, [parcel.weightKg, parcel.lengthCm, parcel.widthCm, parcel.heightCm, parcel.cartons]);
+  const pickupCountry = pickup.country || (isExport ? 'Bangladesh' : route.originCountry);
   const quote = useMemo(() => quoteForClient(client, mode, foreign, weights.chargeable), [client, mode, foreign, weights.chargeable]);
   const countries = defaults?.countries || [];
   const unknownCountry = countries.length > 0 && foreign && !countries.some((c) => sameId(c, foreign));
   const total = items.reduce((s, it) => s + (Number(it.unitCost) || 0) * (Number(it.pcs) || 0), 0);
   const filled = items.filter((i) => i.description);
   const upd = (setter, key) => (v) => { setFieldErr(null); setter((p) => ({ ...p, [key]: v })); };
+  // Goods names and HS codes are comma separated → one invoice / packing row per product (kept in order).
+  const csv = (v) => String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
+  useEffect(() => {
+    const names = csv(parcel.shipmentContents); const hs = csv(parcel.hsCode);
+    setItems((prev) => Array.from({ length: Math.max(names.length, 1) }, (_, i) => ({ ...(prev[i] || emptyInvoiceItem()), description: names[i] || '', hsCode: hs[i] || '' })));
+  }, [parcel.shipmentContents, parcel.hsCode]);
   const setItem = (i, k, v) => setItems((p) => p.map((it, idx) => (idx === i ? { ...it, [k]: v } : it)));
   const rf = (k) => (e) => { setFieldErr(null); setRoute((p) => ({ ...p, [k]: e.target.value })); };
 
@@ -149,8 +157,8 @@ const Inner = ({ mode, onReset }) => {
     const pe = partyErr(pickup, isExport ? 'Pickup' : 'Supplier', 'pickup') || partyErr(receiver, 'Receiver', 'receiver');
     if (pe) return [pe[0], 's-party', pe[2]];
     if (!isRequired(parcel.shipmentContents)) return ['Shipment contents is required', 's-goods', 'goods:shipmentContents'];
-    for (const [k, l] of [['pieces', 'No. of pieces'], ['weightKg', 'Weight (kg)'], ['cartons', 'No. of cartons']]) if (!isPositiveNumber(parcel[k]) || Number(parcel[k]) <= 0) return [`${l} must be greater than 0`, 's-goods', `goods:${k}`];
-    if (!Number.isInteger(Number(parcel.pieces)) || !Number.isInteger(Number(parcel.cartons))) return ['Pieces and cartons must be whole numbers', 's-goods', 'goods:pieces'];
+    for (const [k, l] of [['pieces', 'No. of pieces'], ['weightKg', 'Weight (kg)'], ...(isExport ? [['cartons', 'No. of cartons']] : [])]) if (!isPositiveNumber(parcel[k]) || Number(parcel[k]) <= 0) return [`${l} must be greater than 0`, 's-goods', `goods:${k}`];
+    if (!Number.isInteger(Number(parcel.pieces)) || (parcel.cartons !== '' && !Number.isInteger(Number(parcel.cartons)))) return ['Pieces and cartons must be whole numbers', 's-goods', 'goods:pieces'];
     if (declaredValue !== '' && !isPositiveNumber(declaredValue)) return ['Declared value must be a valid number', 's-goods'];
     if (submit && isExport && filled.length === 0) return ['Add at least one invoice item', 's-invoice'];
     for (const it of filled) { if (!(Number(it.pcs) > 0)) return ['Each invoice item needs PCS above 0', 's-invoice']; if (it.unitCost === '' || !(Number(it.unitCost) >= 0)) return ['Each invoice item needs a unit cost', 's-invoice']; }
@@ -227,7 +235,14 @@ const Inner = ({ mode, onReset }) => {
           <Section id="s-ship" n={1} title="Shipment & Route" accent={accent} right={
             <div className="flex gap-3">{AWB_SHIPMENT_TYPE_OPTIONS.map((o) => <label key={o} className="flex items-center gap-1 text-xs font-semibold text-slate-600"><input type="radio" className="accent-emerald-600" checked={shipmentType === o} disabled={busy} onChange={() => setShipmentType(o)} />{o.replace('_', '-')}</label>)}</div>}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
-              {HEADER.map((f) => <F key={f.key} scope="head" f={f} value={header[f.key]} disabled={busy} onChange={upd(setHeader, f.key)} className="col-span-1" />)}
+              {HEADER.map((f) => (
+                <div key={f.key} className="col-span-1">
+                  <F scope="head" f={f} value={header[f.key]} disabled={busy} onChange={upd(setHeader, f.key)} />
+                  {f.key === 'requestedPickupDate' && (
+                    <p className="mt-1 text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 rounded-md px-2 py-1">🕒 {pickupCountry ? `Time in ${pickupCountry}: ${localTimeLabel(pickupCountry) || 'time zone not listed'}` : 'Select the pickup country to see its local time'}</p>
+                  )}
+                </div>
+              ))}
               <div className="col-span-1"><label className="block text-[11px] font-bold text-slate-600 mb-1">{isExport ? 'From' : 'To'}</label><input disabled value={isExport ? 'Dhaka, Bangladesh (DAC)' : 'Dhaka, Bangladesh (DAC)'} className={`${box} bg-slate-100`} /></div>
               <div className="col-span-1 sm:col-span-2" data-fid="route:country"><label className="flex items-center text-[11px] font-bold text-slate-600 mb-1">{isExport ? 'Destination' : 'Origin'} country <span className="text-red-500 ml-0.5">*</span><InfoTooltip text={isExport ? 'Country the parcel is going to. Countries with an approved rate for your account are listed first — the rate is filled in automatically.' : 'Country the parcel is coming from. Countries with an approved rate for your account are listed first.'} example={isExport ? 'United Kingdom' : 'China'} /></label><CountrySelect value={foreign} disabled={busy} approved={countries} invalid={fieldErr?.id === 'route:country'} onChange={(v) => { setFieldErr(null); setRoute((p) => ({ ...p, [`${fk}Country`]: v })); }} /><Msg id="route:country" /></div>
               <div className="col-span-1" data-fid="route:city"><label className="block text-[11px] font-bold text-slate-600 mb-1">City <span className="text-red-500">*</span></label><input disabled={busy} value={route[`${fk}City`]} maxLength={60} placeholder={isExport ? 'London' : 'Guangzhou'} onChange={rf(`${fk}City`)} className={`${box} ${fieldErr?.id === 'route:city' ? 'field-error' : ''}`} /><Msg id="route:city" /></div>
@@ -238,7 +253,7 @@ const Inner = ({ mode, onReset }) => {
 
           <Section id="s-party" n={2} title="Parties" accent={accent}>
             <div className="grid grid-cols-1 gap-6">
-              {[[isExport ? 'Pickup / Shipper' : 'Supplier (overseas)', pickup, setPickup], [isExport ? 'Receiver (overseas)' : 'Receiver (Bangladesh)', receiver, setReceiver]].map(([title, st, setter]) => (
+              {[['Shipper / Supplier', pickup, setPickup], ['Receiver / Consignee', receiver, setReceiver]].map(([title, st, setter]) => (
                 <div key={title} className="rounded-xl border border-slate-200 p-3">
                   <p className="text-[11px] font-black uppercase text-slate-500 mb-2">{title}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
@@ -258,27 +273,29 @@ const Inner = ({ mode, onReset }) => {
           <Section id="s-goods" n={3} title="Goods" accent={accent}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
               <F scope="goods" f={PARCEL_DETAIL_FIELDS[0]} value={parcel.shipmentContents} disabled={busy} onChange={upd(setParcel, 'shipmentContents')} className="col-span-1" />
+              <F scope="goods" f={PARCEL_EXTRA_FIELDS[0]} value={parcel.hsCode || ''} disabled={busy} onChange={upd(setParcel, 'hsCode')} className="col-span-1" />
               {PARCEL_DETAIL_FIELDS.slice(1, 4).map((f) => <F key={f.key} scope="goods" f={f} value={parcel[f.key]} disabled={busy} onChange={upd(setParcel, f.key)} />)}
               <div><label className="block text-[11px] font-bold text-slate-600 mb-1">Declared value</label><div className="flex gap-1"><input type="number" min="0" step="0.01" disabled={busy} value={declaredValue} onChange={(e) => setDeclaredValue(e.target.value)} className={box} /><select value={currency} disabled={busy} onChange={(e) => setCurrency(e.target.value)} className="border border-slate-300 rounded-lg px-1 text-xs bg-slate-50">{CURRENCY_OPTIONS.map((c) => <option key={c}>{c}</option>)}</select></div></div>
               <F scope="goods" f={PARCEL_DETAIL_FIELDS[4]} value={parcel.remarks} disabled={busy} onChange={upd(setParcel, 'remarks')} className="col-span-1 sm:col-span-2" />
-              {PARCEL_EXTRA_FIELDS.map((f) => <F key={f.key} scope="goods" f={f} value={parcel[f.key]} disabled={busy} onChange={upd(setParcel, f.key)} />)}
+              {PARCEL_EXTRA_FIELDS.slice(1).map((f) => <F key={f.key} scope="goods" f={f} value={parcel[f.key]} disabled={busy} onChange={upd(setParcel, f.key)} />)}
             </div>
           </Section>
 
-          <Section id="s-invoice" n={4} title="Commercial Invoice" accent={accent} right={<button type="button" disabled={busy} onClick={() => setItems((p) => [...p, emptyInvoiceItem()])} className="flex items-center gap-1 text-xs font-bold text-emerald-700 hover:underline"><Plus size={14} /> Add item</button>}>
-            <div className="hidden sm:grid grid-cols-12 gap-2 text-[10px] font-black uppercase text-slate-400 px-1 mb-1"><span className="col-span-5">Description</span><span className="col-span-2">HS code</span><span className="col-span-1">PCS</span><span className="col-span-2">Unit cost</span><span className="col-span-1 text-right">Value</span><span /></div>
+          <Section id="s-invoice" n={4} title="Commercial Invoice — products" accent={accent}>
+            <p className="text-[11px] text-slate-500 mb-3">Each product you wrote in “Goods Name(s)” appears here as its own row. Fill pieces, weight and price for every product. The invoice and the packing list use these rows.</p>
+            <div className="hidden sm:grid grid-cols-12 gap-2 text-[10px] font-black uppercase text-slate-400 px-1 mb-1"><span className="col-span-4">Product</span><span className="col-span-2">HS code</span><span className="col-span-1">PCS</span><span className="col-span-2">Weight kg</span><span className="col-span-2">Unit cost</span><span className="col-span-1 text-right">Amount</span></div>
             <div className="space-y-2">{items.map((it, idx) => (
-              <div key={idx} className="grid grid-cols-6 sm:grid-cols-12 gap-2 items-center">
-                <input placeholder="Description" disabled={busy} value={it.description} maxLength={200} onChange={(e) => setItem(idx, 'description', e.target.value)} className={`${box} col-span-6 sm:col-span-5`} />
-                <input placeholder="HS code" disabled={busy} value={it.hsCode} maxLength={20} onChange={(e) => setItem(idx, 'hsCode', e.target.value)} className={`${box} col-span-2`} />
-                <input type="number" min="0" placeholder="PCS" disabled={busy} value={it.pcs} onChange={(e) => setItem(idx, 'pcs', e.target.value)} className={`${box} col-span-2 sm:col-span-1`} />
+              <div key={idx} className="grid grid-cols-6 sm:grid-cols-12 gap-2 items-center rounded-lg bg-slate-50 border border-slate-200 p-2 anim-pop">
+                <p className="col-span-6 sm:col-span-4 text-sm font-bold text-slate-800 break-words">{it.description || <span className="text-slate-400 font-normal">Product {idx + 1}</span>}</p>
+                <p className="col-span-3 sm:col-span-2 text-xs text-slate-600">{it.hsCode || '—'}</p>
+                <input type="number" min="0" placeholder="PCS" disabled={busy} value={it.pcs} onChange={(e) => setItem(idx, 'pcs', e.target.value)} className={`${box} col-span-3 sm:col-span-1`} />
+                <input type="number" min="0" step="0.01" placeholder="Kg" disabled={busy} value={it.weightKg} onChange={(e) => setItem(idx, 'weightKg', e.target.value)} className={`${box} col-span-2`} />
                 <input type="number" min="0" step="0.01" placeholder="Unit cost" disabled={busy} value={it.unitCost} onChange={(e) => setItem(idx, 'unitCost', e.target.value)} className={`${box} col-span-2`} />
-                <p className="col-span-1 text-right text-sm font-bold text-slate-700">{((Number(it.unitCost) || 0) * (Number(it.pcs) || 0)).toFixed(2)}</p>
-                <button type="button" aria-label="Remove item" disabled={busy || items.length === 1} onClick={() => setItems((p) => p.filter((_, i) => i !== idx))} className="col-span-1 text-red-500 disabled:opacity-30 flex justify-center"><Trash2 size={16} /></button>
+                <p className="col-span-2 sm:col-span-1 text-right text-sm font-bold text-slate-700">{((Number(it.unitCost) || 0) * (Number(it.pcs) || 0)).toFixed(2)}</p>
               </div>))}</div>
             <div className="flex flex-wrap items-center justify-between gap-3 mt-3 pt-3 border-t border-slate-100">
               <input placeholder="Additional comment (optional)" disabled={busy} value={comment} maxLength={500} onChange={(e) => setComment(e.target.value)} className={`${box} flex-1 min-w-[200px]`} />
-              <p className="text-sm font-black text-slate-800">TOTAL {currency} {total.toFixed(2)}</p>
+              <p className="text-sm font-black text-slate-800">TOTAL · {items.reduce((x, i) => x + (Number(i.pcs) || 0), 0)} pcs · {items.reduce((x, i) => x + (Number(i.weightKg) || 0), 0).toFixed(2)} kg · {currency} {total.toFixed(2)}</p>
             </div>
             <p className="text-[11px] text-slate-400 mt-2">{isExport ? 'Required for an export booking — downloadable right after you submit.' : 'Optional for imports.'}</p>
           </Section>

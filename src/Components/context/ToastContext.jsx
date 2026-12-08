@@ -1,5 +1,6 @@
 // src/Components/context/ToastContext.jsx
 import React, { createContext, useState, useCallback, useRef, useMemo } from 'react';
+import { markErrorOnPage } from '../../Pages/modules/operations/utils/fieldError';
 
 export const ToastContext = createContext(null);
 
@@ -26,6 +27,7 @@ export const ToastProvider = ({ children }) => {
       const id = ++idCounter.current;
       const safeDuration = Number.isFinite(duration) ? Math.min(Math.max(duration, 1000), 10000) : DEFAULT_DURATION_MS;
       setToasts((prev) => [...prev, { id, message: safeMessage, type }]);
+      markErrorOnPage(safeMessage, type); // also mark the exact field / button that caused it
       window.setTimeout(() => removeToast(id), safeDuration);
     },
     [removeToast]

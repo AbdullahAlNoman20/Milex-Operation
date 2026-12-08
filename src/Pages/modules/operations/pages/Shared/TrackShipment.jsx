@@ -74,7 +74,7 @@ const TrackShipment = () => {
         <>
           <SectionCard title="Search">
             <form onSubmit={onSearch} className="flex gap-3">
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. MLX-EXP-000001" maxLength={40} className="flex-1 min-w-0 border border-slate-300 rounded-lg p-2.5 text-sm bg-slate-50 focus:border-emerald-500 outline-none" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. ME2611001 or tracking number" maxLength={40} className="flex-1 min-w-0 border border-slate-300 rounded-lg p-2.5 text-sm bg-slate-50 focus:border-emerald-500 outline-none" />
               <button type="submit" disabled={searching} className="px-4 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition disabled:opacity-50 flex items-center gap-2"><Search size={16} /><span className="hidden sm:inline">{searching ? 'Searching...' : 'Track'}</span></button>
             </form>
             {searchError && <p className="text-xs text-red-600 font-semibold mt-2">{searchError}</p>}

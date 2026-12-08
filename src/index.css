@@ -38,3 +38,26 @@ main :is(input, select, textarea):focus { outline: none; border-color: #059669; 
   html { -webkit-text-size-adjust: 100%; }
 }
 body { overflow-x: hidden; }
+
+/* number fields: no up/down spinners (values change only by typing) */
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* ---------- documents: black text on white paper, nothing else ---------- */
+.doc-mono, .doc-mono * { color: #000 !important; background-color: transparent !important; border-color: #000 !important; -webkit-text-fill-color: #000; text-shadow: none !important; box-shadow: none !important; }
+.doc-mono { background-color: #fff !important; }
+.doc-mono .font-semibold, .doc-mono .font-bold { font-weight: 700; }
+.doc-mono thead th { border-bottom: 1px solid #000; font-weight: 800; }
+@media print { .doc-mono table { page-break-inside: avoid; } .doc-mono .break-after-page { break-after: page; } }
+.doc-mono .doc-wm { color: #d4d4d4 !important; -webkit-text-fill-color: #d4d4d4; }
+
+
+/* hard guard: a document sheet can never run onto a second printed page */
+@media print { .doc-page, [data-fit] { max-height: 192mm; overflow: hidden; break-inside: avoid; page-break-inside: avoid; } }
+
+
+/* error marking right at the line that caused it */
+.field-hint { margin-top: .25rem; font-size: 11px; line-height: 1.35; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: .5rem; padding: .35rem .6rem; animation: popIn .25s ease-out both; }
+.field-hint span { color: #92400e; font-weight: 600; }
+.action-error { outline: 2px solid #dc2626; outline-offset: 2px; animation: fieldShake .3s ease; }
+

@@ -101,7 +101,7 @@ const ManifestRegister = () => {
           <div className="space-y-2">{rows.map((m) => (
             <div key={m.id} className="border border-slate-100 rounded-lg overflow-hidden">
               <button type="button" onClick={() => toggle(m)} className="w-full flex flex-wrap items-center justify-between gap-2 p-3 text-left hover:bg-slate-50 transition">
-                <div><p className="text-sm font-bold text-slate-700">{m.manifestNo} <span className="text-xs font-semibold text-slate-400">v{m.version}</span></p><p className="text-xs text-slate-400">{MANIFEST_TEMPLATES[m.templateCode]?.label} · {m.rows.length} consignment(s) · {m.totals.pieces} pcs · {m.totals.weightKg} kg · {new Date(m.createdAt).toLocaleDateString()}</p></div>
+                <div><p className="text-sm font-bold text-slate-700">{m.manifestNo} <span className="text-xs font-semibold text-slate-400">v{m.version}</span></p><p className="text-xs text-slate-400">{MANIFEST_TEMPLATES[m.templateCode]?.label} · {(m.rows || []).length} consignment(s) · {m.totals?.pieces ?? 0} pcs · {m.totals?.weightKg ?? 0} kg · {new Date(m.createdAt).toLocaleDateString()}</p></div>
                 <Chip tone={TONE[m.status]}>{m.status.replace('_', ' ')}</Chip>
               </button>
               {openId === m.id && (

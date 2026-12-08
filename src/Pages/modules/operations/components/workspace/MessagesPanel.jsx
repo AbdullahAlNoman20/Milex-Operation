@@ -39,7 +39,7 @@ const MessagesPanel = ({ shipment: s, onChanged }) => {
       )}
       {canWrite && (
         <div className="flex gap-2">
-          <input value={text} maxLength={500} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && text.trim() && !busy) send(); }} placeholder="Write a message..." className="flex-1 border border-slate-300 rounded-lg p-2.5 text-sm bg-slate-50 focus:border-emerald-500 outline-none" />
+          <input data-keep-case value={text} maxLength={500} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && text.trim() && !busy) send(); }} placeholder="Write a message..." className="flex-1 border border-slate-300 rounded-lg p-2.5 text-sm bg-slate-50 focus:border-emerald-500 outline-none" />
           <button type="button" disabled={busy || !text.trim()} onClick={send} className="text-xs font-bold bg-emerald-600 text-white px-4 rounded-lg hover:bg-emerald-700 transition disabled:opacity-50">Send</button>
         </div>
       )}

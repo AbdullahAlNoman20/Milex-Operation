@@ -30,15 +30,15 @@ export const ROUTE_FIELDS = Object.freeze([
 ]);
 
 export const PARCEL_DETAIL_FIELDS = Object.freeze([
-  { key: 'shipmentContents', label: 'Shipment Contents', type: 'textarea', required: true, placeholder: 'Cotton Fabric Rolls', help: 'Description of the goods.' },
+  { key: 'shipmentContents', label: 'Goods Name(s)', type: 'textarea', required: true, placeholder: 'COTTON FABRIC, ZIPPER, BUTTON', help: 'Write every product name. Separate several products with a comma — each one gets its own row below, in the invoice and in the packing list.' },
   { key: 'pieces', label: 'No. of Pieces', type: 'number', required: true, placeholder: '4', help: 'Total pieces.' },
   { key: 'weightKg', label: 'Weight (KG)', type: 'number', required: true, placeholder: '29.5', help: 'Gross weight in kg.' },
-  { key: 'cartons', label: 'No. of Cartons', type: 'number', required: true, placeholder: '1', help: 'Cartons / boxes.' },
+  { key: 'cartons', label: 'No. of Cartons', type: 'number', required: false, placeholder: '1', help: 'Cartons / boxes. Optional for imports.' },
   { key: 'remarks', label: 'Remarks', type: 'textarea', required: false, placeholder: 'Please approve for SS27', help: 'Special instruction for this shipment.' },
 ]);
 
 export const PARCEL_EXTRA_FIELDS = Object.freeze([
-  { key: 'hsCode', label: 'HS Code', type: 'text', required: false, placeholder: '6109.90', help: 'Only if known / applicable.' },
+  { key: 'hsCode', label: 'HS Code(s)', type: 'text', required: false, placeholder: '6109.90, 8308.90, 9606.22', help: 'One HS code per product, in the same order as the goods names. Separate with commas.' },
   { key: 'countryOfOrigin', label: 'Country of Origin', type: 'country', required: false, placeholder: 'Bangladesh', help: '' },
   { key: 'lengthCm', label: 'Length (cm)', type: 'number', required: false, placeholder: '75', help: '' },
   { key: 'widthCm', label: 'Width (cm)', type: 'number', required: false, placeholder: '50', help: '' },
@@ -49,9 +49,9 @@ export const PARCEL_EXTRA_FIELDS = Object.freeze([
 
 export const SHIPMENT_HEADER_FIELDS = Object.freeze([
   { key: 'refNo', label: 'Client Ref / PO', type: 'text', required: true, placeholder: '260763', help: 'Your reference number for this booking.' },
-  { key: 'costCarriedBy', label: 'Cost Carried By', type: 'select', options: ['Shipper', 'Receiver'], required: true, placeholder: 'Shipper', help: 'Who pays the shipment charges: the Shipper (sender) or the Receiver.' },
+  { key: 'costCarriedBy', label: 'Cost Carried By', type: 'select', options: ['Shipper / Supplier', 'Receiver / Consignee'], required: true, placeholder: 'Shipper / Supplier', help: 'Who pays the shipment charges: the Shipper (sender) or the Receiver.' },
   { key: 'bookingDate', label: 'Booking Date', type: 'date', required: true, help: '' },
-  { key: 'requestedPickupDate', label: 'Requested Pickup Date', type: 'date', required: false, help: '' },
+  { key: 'requestedPickupDate', label: 'Requested Pickup Date & Time', type: 'datetime-local', required: false, help: 'Choose the date and the time. The time is the LOCAL time of the pickup country; the local time now is shown next to the field.' },
 ]);
 
 export const DOCUMENT_CHECKLIST = Object.freeze(['Trade License', 'LC (Letter of Credit)', 'TIN Certificate', 'BIN Certificate', 'NID / Passport', 'Other']);
@@ -110,5 +110,5 @@ export const DOC_ORDER_BY_MODE = Object.freeze({
   IMPORT: ['AWB', 'INVOICE', 'PACKING_LIST', 'LABEL', 'MANIFEST'],
 });
 
-export const emptyInvoiceItem = () => ({ description: '', hsCode: '', pcs: '', unitCost: '' });
+export const emptyInvoiceItem = () => ({ description: '', hsCode: '', pcs: '', weightKg: '', unitCost: '' });
 export const emptyPackingRow = () => ({ cartonNo: '', description: '', qty: '', netKg: '', grossKg: '', lengthCm: '', widthCm: '', heightCm: '' });

@@ -6,6 +6,7 @@ import { usePrintDoc } from '../../hooks/usePrintDoc';
 import { fmtDate } from '../../utils/printFormat';
 import { getDocStatus } from '../../utils/docCompleteness';
 import { packingTotals, volumetricOf } from '../../utils/chargeWeight';
+import { goodsLines } from '../../utils/goodsLines';
 
 const Party = ({ title, p = {} }) => (
   <div className="p-2 space-y-0.5 text-[11px]"><p className="font-bold">{title}</p><p>{p.companyName || '—'}</p><p>{[p.address, p.city, p.country].filter(Boolean).join(', ') || '—'}</p><p>{p.contactPhone || ''}</p></div>
@@ -20,6 +21,7 @@ const PackingListPrintView = () => {
   const rows = d.rows || [];
   const sum = (k) => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0);
   const totals = packingTotals(rows);
+  const showNet = s.mode !== 'IMPORT'; // imports show gross, volumetric and chargeable weight only
 
   return (
     <PrintShell title="Packing List" fileName={`PackingList-${shipmentId}`} docStatus={doc ? getDocStatus('PACKING_LIST', s, doc) : null}>
@@ -30,17 +32,14 @@ const PackingListPrintView = () => {
           <p className="mb-2">Origin: <b>{s.route?.originCity}, {s.route?.originCountry}</b> ✈ Destination: <b>{s.route?.destCity}, {s.route?.destCountry}</b></p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[500px] border border-slate-800">
-              <thead><tr className="bg-slate-50 border-b border-slate-800 text-left"><th className="p-1.5">Carton / Mark</th><th className="p-1.5">Goods</th><th className="p-1.5 text-center">Qty</th><th className="p-1.5 text-center">L×W×H (cm)</th><th className="p-1.5 text-right">Net kg</th><th className="p-1.5 text-right">Gross kg</th><th className="p-1.5 text-right">Vol. kg</th></tr></thead>
+              <thead><tr className="bg-slate-50 border-b border-slate-800 text-left"><th className="p-1.5">#</th><th className="p-1.5">Goods</th><th className="p-1.5 text-center">Qty</th><th className="p-1.5 text-center">L×W×H (cm)</th>{showNet && <th className="p-1.5 text-right">Net kg</th>}<th className="p-1.5 text-right">Gross kg</th><th className="p-1.5 text-right">Vol. kg</th></tr></thead>
               <tbody>
-                {rows.map((r, i) => <tr key={i} className="border-b border-slate-200"><td className="p-1.5 font-semibold">{r.cartonNo}</td><td className="p-1.5">{r.description}</td><td className="p-1.5 text-center">{r.qty}</td><td className="p-1.5 text-center">{r.lengthCm && r.widthCm && r.heightCm ? `${r.lengthCm}×${r.widthCm}×${r.heightCm}` : '—'}</td><td className="p-1.5 text-right">{r.netKg || '—'}</td><td className="p-1.5 text-right">{r.grossKg || '—'}</td><td className="p-1.5 text-right">{volumetricOf(r.lengthCm, r.widthCm, r.heightCm, 1) || '—'}</td></tr>)}
-                <tr className="border-t border-slate-800 font-bold bg-slate-50"><td className="p-1.5">{rows.length} carton(s)</td><td className="p-1.5 text-right">TOTAL</td><td className="p-1.5 text-center">{sum('qty')}</td><td className="p-1.5" /><td className="p-1.5 text-right">{sum('netKg').toFixed(2)}</td><td className="p-1.5 text-right">{totals.gross.toFixed(2)}</td><td className="p-1.5 text-right">{totals.volumetric.toFixed(2)}</td></tr>
-                <tr className="border-t border-slate-800 font-black bg-emerald-50"><td className="p-1.5" colSpan={5}>CHARGEABLE WEIGHT (higher of Gross and Volumetric — {totals.basis === 'VOLUMETRIC' ? 'volumetric applies' : 'gross applies'})</td><td className="p-1.5 text-right" colSpan={2}>{totals.chargeable.toFixed(2)} kg</td></tr>
+                {rows.map((r, i) => <tr key={i} className="border-b border-slate-200"><td className="p-1.5 font-semibold">{r.cartonNo}</td><td className="p-1.5">{goodsLines(r.description).length ? goodsLines(r.description).map((g, k) => <div key={k}>{g}</div>) : '—'}{r.hsCode ? <div className="text-[10px]">HS {r.hsCode}</div> : null}</td><td className="p-1.5 text-center">{r.qty}</td><td className="p-1.5 text-center">{r.lengthCm && r.widthCm && r.heightCm ? `${r.lengthCm}×${r.widthCm}×${r.heightCm}` : '—'}</td>{showNet && <td className="p-1.5 text-right">{r.netKg || '—'}</td>}<td className="p-1.5 text-right">{r.grossKg || '—'}</td><td className="p-1.5 text-right">{volumetricOf(r.lengthCm, r.widthCm, r.heightCm, 1) || '—'}</td></tr>)}
+                <tr className="border-t border-slate-800 font-bold bg-slate-50"><td className="p-1.5">{rows.length} carton(s)</td><td className="p-1.5 text-right">TOTAL</td><td className="p-1.5 text-center">{sum('qty')}</td><td className="p-1.5" />{showNet && <td className="p-1.5 text-right">{sum('netKg').toFixed(2)}</td>}<td className="p-1.5 text-right">{totals.gross.toFixed(2)}</td><td className="p-1.5 text-right">{totals.volumetric.toFixed(2)}</td></tr>
+                <tr className="border-t border-slate-800 font-black"><td className="p-1.5" colSpan={showNet ? 5 : 4}>CHARGEABLE WEIGHT</td><td className="p-1.5 text-right" colSpan={2}>{totals.chargeable.toFixed(2)} kg</td></tr>
               </tbody>
             </table>
           </div>
-          <div className="grid grid-cols-3 gap-3 mt-3"><p>Marks: <b>{d.marks || '—'}</b></p><p>Seal: <b>{d.seal || '—'}</b></p><p>Remarks: <b>{d.remarks || '—'}</b></p></div>
-          <div className="grid grid-cols-2 gap-8 mt-10"><p className="border-t border-slate-800 pt-1 text-slate-500">Prepared by: {doc.createdBy}</p><p className="border-t border-slate-800 pt-1 text-slate-500">Authorised signature / stamp</p></div>
-          <DocFooter doc={doc} />
         </div>
       )}
     </PrintShell>

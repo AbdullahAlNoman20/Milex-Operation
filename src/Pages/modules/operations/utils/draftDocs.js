@@ -16,9 +16,17 @@ export const buildInvoiceData = (s, items, comment = '') => {
   };
 };
 
-export const buildPackingData = (s) => {
+export const buildPackingData = (s, items = []) => {
   const n = Math.min(Math.max(Number(s.parcel?.cartons) || 1, 1), 100);
   const single = n === 1;
+  const products = items.filter((i) => i.description);
+  // Several products in one parcel → one row per product with its own pieces and weight; the box size sits on the first row only.
+  if (single && products.length > 1) {
+    return {
+      packingNo: `PL-${s.shipmentId}`, marks: '', seal: '', remarks: '', autoDraft: true,
+      rows: products.map((p, i) => ({ cartonNo: String(i + 1), description: p.description, hsCode: p.hsCode || '', qty: p.pcs || '', netKg: '', grossKg: p.weightKg || '', lengthCm: i === 0 ? s.parcel?.lengthCm || '' : '', widthCm: i === 0 ? s.parcel?.widthCm || '' : '', heightCm: i === 0 ? s.parcel?.heightCm || '' : '' })),
+    };
+  }
   return {
     packingNo: `PL-${s.shipmentId}`, marks: '', seal: '', remarks: '', autoDraft: true,
     rows: Array.from({ length: n }, (_, i) => ({

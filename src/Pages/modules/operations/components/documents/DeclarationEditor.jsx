@@ -57,9 +57,9 @@ const DeclarationEditor = ({ shipment: s, doc, invoice, editable, onSaved }) => 
     <SectionCard title="Declaration" subtitle="Wording follows the authority / carrier template. Regulatory identifiers are never guessed — leave blank if not applicable.">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {TEXT.map(([k, label, req, type]) => <Field key={k} label={label} required={req}><input type={type || 'text'} step={type === 'number' ? '0.01' : undefined} min={type === 'number' ? 0 : undefined} disabled={dis} value={f[k]} maxLength={80} onChange={set(k)} className={inp} /></Field>)}
-        <Field label="Exporter / Shipper" required><input disabled={dis} value={f.exporterName} maxLength={150} onChange={set('exporterName')} className={inp} /></Field>
+        <Field label="Exporter / Shipper / Supplier" required><input disabled={dis} value={f.exporterName} maxLength={150} onChange={set('exporterName')} className={inp} /></Field>
         <Field label="Exporter address" required className="sm:col-span-2"><input disabled={dis} value={f.exporterAddress} maxLength={300} onChange={set('exporterAddress')} className={inp} /></Field>
-        <Field label="Importer / Consignee" required><input disabled={dis} value={f.importerName} maxLength={150} onChange={set('importerName')} className={inp} /></Field>
+        <Field label="Importer / Receiver / Consignee" required><input disabled={dis} value={f.importerName} maxLength={150} onChange={set('importerName')} className={inp} /></Field>
         <Field label="Importer address" required className="sm:col-span-2"><input disabled={dis} value={f.importerAddress} maxLength={300} onChange={set('importerAddress')} className={inp} /></Field>
         <Field label="Description of goods" required className="sm:col-span-3"><textarea rows={2} disabled={dis} value={f.goodsDescription} maxLength={500} onChange={set('goodsDescription')} className={inp} /></Field>
         <Field label="Sample / customs-purpose note (Client confirms)" className="sm:col-span-3"><input disabled={dis} value={f.sampleNote} maxLength={300} placeholder="e.g. Sample has no commercial value, value for customs purpose only" onChange={set('sampleNote')} className={inp} /></Field>

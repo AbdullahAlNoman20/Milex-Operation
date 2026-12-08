@@ -24,19 +24,19 @@ const NotificationBell = () => {
   }, []);
 
   const sub = t('notif.needsAction', 'Needs your action');
-  const items = isClient
+  const items = (isClient
     ? [
-        ...clientN.items.filter((m) => m.unread).slice(0, 4).map((m) => ({ key: `m-${m.shipmentId}-${m.id}`, text: m.text, sub: m.shipmentId })),
-        ...pending.shipmentTasks.slice(0, 4).map((s) => ({ key: `s-${s.id}`, text: `${s.shipmentId} — ${tStatus(s.statusCode, s.statusLabel)}`, sub })),
+        ...clientN.items.filter((m) => m.unread).map((m) => ({ key: `m-${m.shipmentId}-${m.id}`, text: m.text, sub: m.shipmentId, at: m.at })),
+        ...pending.shipmentTasks.map((s) => ({ key: `s-${s.id}`, text: `${s.shipmentId} — ${tStatus(s.statusCode, s.statusLabel)}`, sub, at: s.updatedAt })),
       ]
     : [
-        ...pending.approvalTasks.slice(0, 3).map((a) => ({ key: `a-${a.id}`, text: `${a.shipmentId}: ${a.gateLabel}`, sub: a.requestedBy.name })),
-        ...pending.courierTasks.slice(0, 3).map((x) => ({ key: `c-${x.id}`, text: `${x.taskNo} — ${x.shipmentId}`, sub: x.type })),
-        ...(pending.requestTasks || []).slice(0, 3).map((r) => ({ key: `q-${r.id}`, text: `${r.requestNo}: ${r.clientName}`, sub: r.reminders?.length ? 'Reminder from the Operations Head' : 'Client request' })),
-        ...pending.reviewTasks.slice(0, 2).map((x) => ({ key: `r-${x.id}`, text: `${x.taskNo} awaiting review`, sub: x.shipmentId })),
-        ...pending.evidenceTasks.slice(0, 2).map((e) => ({ key: `v-${e.id}`, text: 'Evidence awaiting verification', sub: e.shipmentId })),
-        ...pending.shipmentTasks.slice(0, 4).map((s) => ({ key: `s-${s.id}`, text: `${s.shipmentId} — ${tStatus(s.statusCode, s.statusLabel)}`, sub })),
-      ].slice(0, 8);
+        ...pending.approvalTasks.map((a) => ({ key: `a-${a.id}`, text: `${a.shipmentId}: ${a.gateLabel}`, sub: a.requestedBy.name, at: a.requestedAt })),
+        ...pending.courierTasks.map((x) => ({ key: `c-${x.id}`, text: `${x.taskNo} — ${x.shipmentId}`, sub: x.type, at: x.createdAt })),
+        ...(pending.requestTasks || []).map((r) => ({ key: `q-${r.id}`, text: `${r.requestNo}: ${r.clientName}`, sub: r.reminders?.length ? 'Reminder from the Operations Head' : 'Client request', at: r.updatedAt })),
+        ...pending.reviewTasks.map((x) => ({ key: `r-${x.id}`, text: `${x.taskNo} awaiting review`, sub: x.shipmentId, at: x.updatedAt })),
+        ...pending.evidenceTasks.map((e) => ({ key: `v-${e.id}`, text: 'Evidence awaiting verification', sub: e.shipmentId, at: e.createdAt })),
+        ...pending.shipmentTasks.map((s) => ({ key: `s-${s.id}`, text: `${s.shipmentId} — ${tStatus(s.statusCode, s.statusLabel)}`, sub, at: s.updatedAt })),
+      ]).sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))).slice(0, 8); // the newest notification is always on top
 
   const count = isClient ? clientN.unreadCount + pending.shipmentTasks.length : pending.totalCount;
   const base = ROLE_HOME[currentUser?.role];

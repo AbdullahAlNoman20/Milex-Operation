@@ -34,7 +34,7 @@ const RequestThread = ({ r, onChanged }) => {
           ))}
         </ul>
       )}
-      <div className="flex gap-2">
+      <div className="flex gap-2" data-keep-case>
         <input value={text} maxLength={500} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && text.trim() && !busy) send(); }} placeholder="Write a message…" className="flex-1 min-w-0 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50 focus:border-emerald-500 outline-none" />
         <button type="button" disabled={busy || !text.trim()} onClick={send} className="shrink-0 flex items-center gap-1.5 text-xs font-bold bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 disabled:opacity-40"><Send size={13} />Send</button>
       </div>

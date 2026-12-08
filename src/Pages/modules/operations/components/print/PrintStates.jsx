@@ -11,14 +11,14 @@ export const PrintMessage = ({ children, tone = 'red' }) => (
 
 export const DocFooter = ({ doc, extra }) => (
   <p className="mt-6 pt-2 border-t border-slate-200 text-[9px] text-slate-400 flex flex-wrap justify-between gap-2">
-    <span>{doc ? `Version ${doc.version} · ${doc.status.replace('_', ' ')} · prepared by ${doc.createdBy}` : extra}</span>
+    <span>{doc ? '' : extra}</span>
     <span>Generated {new Date().toLocaleString('en-GB')}</span>
   </p>
 );
 
 export const Watermark = ({ text }) => (text ? (
   <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-    <span className="text-7xl sm:text-8xl font-black text-slate-200 -rotate-[25deg] select-none tracking-widest">{text}</span>
+    <span className="doc-wm text-7xl sm:text-8xl font-black text-slate-200 -rotate-[25deg] select-none tracking-widest">{text}</span>
   </div>
 ) : null);
 
